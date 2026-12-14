@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9KB Omni-Calculator</title>
+<style>
+  :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --text: #f8fafc; --muted: #94a3b8; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 480px; background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+  h1 { font-size: 1.3rem; margin: 0 0 12px; color: var(--accent); text-align: center; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #334155; color: var(--text); font-weight: 600; cursor: pointer; }
+  .tab.active { background: var(--accent); color: #0f172a; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .box { background: #0f172a; padding: 14px; border-radius: 10px; margin-bottom: 12px; }
+  .box h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--accent); }
+  input, select { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: var(--text); font-size: 0.95rem; }
+  .row { display: flex; gap: 8px; }
+  button.action { width: 100%; padding: 10px; border: none; border-radius: 6px; background: var(--accent); color: #0f172a; font-weight: bold; cursor: pointer; }
+  .res { margin-top: 8px; font-weight: bold; color: #4ade80; font-size: 0.95rem; min-height: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid button { padding: 14px; font-size: 1.1rem; border: none; border-radius: 8px; background: #334155; color: var(--text); cursor: pointer; }
+  .grid button.op { background: #0284c7; }
+  .grid button.eq { background: #16a34a; grid-column: span 2; }
+  .grid button.clr { background: #dc2626; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>⚡ Omni-Calculator (Math • Science • Geo)</h1>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('math', this)">Math</button>
+    <button class="tab" onclick="showTab('sci', this)">Science</button>
+    <button class="tab" onclick="showTab('geo', this)">Geography</button>
+  </div>
+
+  <!-- MATH TAB -->
+  <div id="math" class="panel active">
+    <div class="box">
+      <h3>Standard & Scientific</h3>
+      <input type="text" id="disp" readonly placeholder="0">
+      <div class="grid">
+        <button class="clr" onclick="clr()">C</button>
+        <button onclick="add('(')">(</button>
+        <button onclick="add(')')">)</button>
+        <button class="op" onclick="add('/')">÷</button>
+        <button onclick="add('7')">7</button>
+        <button onclick="add('8')">8</button>
+        <button onclick="add('9')">9</button>
+        <button class="op" onclick="add('*')">×</button>
+        <button onclick="add('4')">4</button>
+        <button onclick="add('5')">5</button>
+        <button onclick="add('6')">6</button>
+        <button class="op" onclick="add('-')">−</button>
+        <button onclick="add('1')">1</button>
+        <button onclick="add('2')">2</button>
+        <button onclick="add('3')">3</button>
+        <button class="op" onclick="add('+')">+</button>
+        <button onclick="add('0')">0</button>
+        <button onclick="add('.')">.</button>
+        <button class="eq" onclick="calc()">=</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Square Root, Power & Percentage</h3>
+      <div class="row">
+        <input type="number" id="mA" placeholder="Value A">
+        <input type="number" id="mB" placeholder="Value B (Power / %)">
+      </div>
+      <div class="row">
+        <button class="action" onclick="mathExtra('sqrt')">√A</button>
+        <button class="action" onclick="mathExtra('pow')">A ^ B</button>
+        <button class="action" onclick="mathExtra('pct')">B% of A</button>
+      </div>
+      <div class="res" id="mRes"></div>
+    </div>
+  </div>
+
+  <!-- SCIENCE TAB -->
+  <div id="sci" class="panel">
+    <div class="box">
+      <h3>Temperature Converter</h3>
+      <div class="row">
+        <input type="number" id="tVal" placeholder="Degrees">
+        <select id="tType">
+          <option value="c2f">Celsius → Fahrenheit</option>
+          <option value="f2c">Fahrenheit → Celsius</option>
+          <option value="c2k">Celsius → Kelvin</option>
+        </select>
+      </div>
+      <button class="action" onclick="calcTemp()">Convert</button>
+      <div class="res" id="tRes"></div>
+    </div>
+    <div class="box">
+      <h3>Physics: Speed & Force</h3>
+      <div class="row">
+        <input type="number" id="p1" placeholder="Distance (m) or Mass (kg)">
+        <input type="number" id="p2" placeholder="Time (s) or Accel (m/s²)">
+      </div>
+      <div class="row">
+        <button class="action" onclick="calcPhys('speed')">Speed (d/t)</button>
+        <button class="action" onclick="calcPhys('force')">Force (m×a)</button>
+      </div>
+      <div class="res" id="pRes"></div>
+    </div>
+  </div>
+
+  <!-- GEOGRAPHY TAB -->
+  <div id="geo" class="panel">
+    <div class="box">
+      <h3>Coordinate Distance (Haversine km)</h3>
+      <div class="row">
+        <input type="number" id="lat1" placeholder="Lat 1 (e.g. 12.97)">
+        <input type="number" id="lon1" placeholder="Lon 1 (e.g. 77.59)">
+      </div>
+      <div class="row">
+        <input type="number" id="lat2" placeholder="Lat 2 (e.g. 28.61)">
+        <input type="number" id="lon2" placeholder="Lon 2 (e.g. 77.20)">
+      </div>
+      <button class="action" onclick="calcGeo()">Calculate Distance</button>
+      <div class="res" id="gRes"></div>
+    </div>
+    <div class="box">
+      <h3>Map Scale Converter</h3>
+      <div class="row">
+        <input type="number" id="mapCm" placeholder="Map distance (cm)">
+        <input type="number" id="mapScale" placeholder="Scale (1 : X)">
+      </div>
+      <button class="action" onclick="calcScale()">Real Distance (km)</button>
+      <div class="res" id="sRes"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  const disp = document.getElementById('disp');
+  const add = v => disp.value += v;
+  const clr = () => disp.value = '';
+  function calc() {
+    try { disp.value = Function('"use strict";return (' + disp.value + ')')(); }
+    catch { disp.value = 'Error'; }
+  }
+  function mathExtra(op) {
+    const a = parseFloat(document.getElementById('mA').value);
+    const b = parseFloat(document.getElementById('mB').value);
+    let r = '';
+    if (op === 'sqrt') r = `√${a} = ${Math.sqrt(a).toFixed(4)}`;
+    if (op === 'pow') r = `${a}^${b} = ${Math.pow(a, b)}`;
+    if (op === 'pct') r = `${b}% of ${a} = ${(a * b / 100).toFixed(4)}`;
+    document.getElementById('mRes').textContent = isNaN(a) ? 'Enter Value A' : r;
+  }
+  function calcTemp() {
+    const v = parseFloat(document.getElementById('tVal').value);
+    const t = document.getElementById('tType').value;
+    if (isNaN(v)) return document.getElementById('tRes').textContent = 'Enter a number';
+    let out = t === 'c2f' ? `${(v * 9/5 + 32).toFixed(2)} °F` :
+              t === 'f2c' ? `${((v - 32) * 5/9).toFixed(2)} °C` : `${(v + 273.15).toFixed(2)} K`;
+    document.getElementById('tRes').textContent = `Result: ${out}`;
+  }
+  function calcPhys(type) {
+    const x = parseFloat(document.getElementById('p1').value);
+    const y = parseFloat(document.getElementById('p2').value);
+    if (isNaN(x) || isNaN(y)) return document.getElementById('pRes').textContent = 'Enter both values';
+    document.getElementById('pRes').textContent = type === 'speed' ?
+      `Speed: ${(x / y).toFixed(2)} m/s` : `Force: ${(x * y).toFixed(2)} N`;
+  }
+  function calcGeo() {
+    const [la1, lo1, la2, lo2] = ['lat1','lon1','lat2','lon2'].map(id => parseFloat(document.getElementById(id).value));
+    if ([la1,lo1,la2,lo2].some(isNaN)) return document.getElementById('gRes').textContent = 'Enter all 4 coordinates';
+    const R = 6371, rad = d => d * Math.PI / 180;
+    const dLat = rad(la2 - la1), dLon = rad(lo2 - lo1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(rad(la1))*Math.cos(rad(la2))*Math.sin(dLon/2)**2;
+    const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    document.getElementById('gRes').textContent = `Distance: ${dist.toFixed(2)} km`;
+  }
+  function calcScale() {
+    const cm = parseFloat(document.getElementById('mapCm').value);
+    const sc = parseFloat(document.getElementById('mapScale').value);
+    if (isNaN(cm) || isNaN(sc)) return document.getElementById('sRes').textContent = 'Enter map cm and scale';
+    document.getElementById('sRes').textContent = `Actual Distance: ${((cm * sc) / 100000).toFixed(3)} km`;
+  }
+</script>
+</body>
+</html>
